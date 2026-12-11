@@ -1,0 +1,20 @@
+# Local development only: trust authentication, database not published.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+  worker:
+    build: .
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
